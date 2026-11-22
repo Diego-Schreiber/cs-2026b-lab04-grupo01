@@ -31,3 +31,62 @@ cs-2026b-lab04-grupoXX/
 ├── diagramas/
 │   └── img/                       # Diagramas C4 (Contexto, Contenedores, Componentes) y despliegue
 └── scripts/                       # Scripts auxiliares, pruebas de carga o utilitarios
+
+
+---
+
+## 🤖 Sistemas agénticos (Lab 10)
+
+### 1. Máquina de Estados del Agente (`diseno/estados.puml`)
+Ciclo ReAct (*Reason-Act-Observe*) gobernado por validación estricta de contrato JSON (`ValidandoContrato` $\rightarrow$ `ErrorContrato` con máx. 3 reintentos) y compuerta humana síncrona en consola (`EsperandoAprobacion`):
+
+```mermaid
+stateDiagram-v2
+    [*] --> Inicio : recibir_issue(issue_id, rama)
+    Inicio --> Pensando : inicializar_contexto()
+    Pensando --> ValidandoContrato : respuesta_modelo_recibida
+    ValidandoContrato --> ErrorContrato : json_invalido / accion_desconocida
+    ErrorContrato --> Pensando : reintentos < 3
+    ErrorContrato --> Abortado : reintentos >= 3
+    ValidandoContrato --> VerificandoPolitica : contrato_valido
+    VerificandoPolitica --> EjecutandoHerramienta : solo_lectura
+    VerificandoPolitica --> EsperandoAprobacion : editar_archivo (HITL)
+    VerificandoPolitica --> Finalizado : accion == "finalizar"
+    EsperandoAprobacion --> EjecutandoHerramienta : humano("s")
+    EsperandoAprobacion --> Pensando : humano("n")
+    EjecutandoHerramienta --> Pensando : observar_resultado
+    Finalizado --> [*]
+    Abortado --> [*]
+```
+
+### 2. Trayectoria de Coordinación Actor-Crítico (`trayectorias/issue-02.jsonl`)
+```text
+[Inicio: ISSUE-02]
+       │
+       ▼
+[Planificador (Ronda 1)] ──► Plan: inspeccionar entidades.py y reparar Cita.cancelar()
+       │
+       ▼
+[Ejecutor (Ronda 1)] ────► intenta editar tests/ [BLOQUEADO POR POLÍTICA]
+       │                 └──► edita entidades.py sin verificar_anticipacion [RECHAZO HITL: 'n']
+       ▼
+[Revisor Solo Lectura] ──► HALLAZGO: falta self.verificar_anticipacion(ahora)
+       │
+       ▼
+[Ejecutor (Ronda 2)] ────► edita entidades.py con guarda >= 2h [APROBACIÓN HITL: 's']
+       │
+       ▼
+[VerificandoPruebas] ────► pytest -v (16 passed) ──► [Finalizado]
+```
+
+### 3. Métricas de Observación de Trazas (`agentes/observacion.md`)
+| Issue / Configuración | Pasos | Rondas | Herramientas Usadas | Rechazos Contrato | Acciones Bloqueadas | Contexto Final |
+| :--- | :---: | :---: | :--- | :---: | :---: | :---: |
+| **ISSUE-01 (Agente Único)** | 6 | 1 | `ejecutar_pytest` (2), `leer_archivo` (2), `editar_archivo` (1), `finalizar` (1) | 2 | 0 | 14,820 chars |
+| **ISSUE-02 (Agente Único)** | 5 | 1 | `ejecutar_pytest` (2), `leer_archivo` (1), `editar_archivo` (1), `finalizar` (1) | 0 | 0 | 11,450 chars |
+| **ISSUE-02 (Actor-Crítico)** | 9 | 2 | `mapa_repo` (1), `leer_archivo` (2), `editar_archivo` (2), `ejecutar_pytest` (3), `finalizar` (1) | 0 | 1 (`tests/`) | 19,800 chars |
+| **ISSUE-03 (Agente + AST + Notas)** | 4 | 1 | `mapa_repo` (1), `anotar` (1), `editar_archivo` (1), `ejecutar_pytest` (1) | 0 | 0 | 6,340 chars |
+
+- **Decisión arquitectónica:** [`docs/adr/ADR-010-arquitectura-agentica.md`](docs/adr/ADR-010-arquitectura-agentica.md)
+- **Matriz de delegación HITL:** [`agentes/diseno/delegacion.md`](agentes/diseno/delegacion.md)
+- **Etiqueta de entrega:** `v1.0-agentes`
