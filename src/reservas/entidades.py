@@ -4,10 +4,20 @@ from datetime import datetime
 from uuid import UUID, uuid4
 from .estado_cita import EstadoCita
 
+
+class DobleReservaPaciente(Exception):
+    """El paciente ya posee una cita activa en la misma fecha y hora."""
+
+
+class CancelacionTardia(Exception):
+    """No se permite cancelar una cita con menos de 2 horas de anticipación."""
+
+
 class Especialidad:
     def __init__(self, id: int, nombre: str) -> None:
         self._id = id
         self._nombre = nombre
+
 
 class Paciente:
     def __init__(self, dni: str, nombres: str, celular: str, correo: str) -> None:
@@ -16,6 +26,7 @@ class Paciente:
         self._nombres = nombres
         self._celular = celular
         self._correo = correo
+
 
 class Horario:
     def __init__(self, fecha_hora: datetime, duracion_min: int) -> None:
@@ -35,6 +46,7 @@ class Horario:
     def liberar(self) -> None:
         self._ocupado = False
 
+
 class Medico:
     def __init__(self, nombre_completo: str, cmp: str, especialidad: Especialidad) -> None:
         self._id: UUID = uuid4()
@@ -45,6 +57,7 @@ class Medico:
 
     def ofrecer(self, horario: Horario) -> None:
         self._horarios.append(horario)
+
 
 class Cita:
     def __init__(self, paciente: Paciente, horario: Horario) -> None:
@@ -69,7 +82,17 @@ class Cita:
     def confirmar(self) -> None:
         self._estado = EstadoCita.CONFIRMADA
 
-    def cancelar(self) -> None:
+    def verificar_anticipacion(self, ahora: datetime | None) -> None:
+        if ahora is not None and (self._horario._fecha_hora - ahora).total_seconds() < 7200:
+            raise CancelacionTardia("Se requieren al menos 2 horas de anticipación.")
+
+    def cancelar(self, ahora: datetime | None = None) -> None:
+        if self._estado == EstadoCita.CONFIRMADA:
+            self.verificar_anticipacion(ahora)
+            self._estado = EstadoCita.CANCELADA
+            self._horario.liberar()
+            return
+        self.verificar_anticipacion(ahora)
         self._estado = EstadoCita.CANCELADA
         self._horario.liberar()
 

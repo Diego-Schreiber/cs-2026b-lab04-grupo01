@@ -1,0 +1,4 @@
+{"paso": 1, "estado": "EjecutandoHerramienta", "accion": "mapa_repo", "args": {"subdirectorio": "src/reservas/ia"}, "obs": "Archivo: src/reservas/ia/guardrails.py -> class EspecialidadDelCatalogo"}
+{"paso": 2, "estado": "EjecutandoHerramienta", "accion": "anotar", "args": {"texto": "Hipótesis: normalizar acentos con unicodedata NFD"}, "obs": "Nota registrada en notas.md."}
+{"paso": 3, "estado": "EsperandoAprobacion", "accion": "editar_archivo", "args": {"ruta": "src/reservas/ia/guardrails.py"}, "aprobacion_humana": "s"}
+{"paso": 4, "estado": "Finalizado", "accion": "ejecutar_pytest", "args": {"ruta": "tests/test_issues_lab10.py -k issue_03"}, "obs": "1 passed"}

@@ -1,0 +1,25 @@
+@startuml
+title Máquina de Estados del Agente ReAct — CitaSalud Arequipa (diseno/estados.puml)
+
+[*] --> Inicio : recibir_issue(issue_id, rama)
+Inicio --> Pensando : inicializar_contexto()
+
+Pensando --> ValidandoContrato : respuesta_modelo_recibida
+ValidandoContrato --> ErrorContrato : json_invalido / accion_desconocida / ruta_fuera_sandbox
+ErrorContrato --> Pensando : reintentos < 3 [retroalimentar_error]
+ErrorContrato --> Abortado : reintentos >= 3
+
+ValidandoContrato --> VerificandoPolitica : contrato_valido
+VerificandoPolitica --> EjecutandoHerramienta : herramienta_solo_lectura
+VerificandoPolitica --> EsperandoAprobacion : herramienta_escritura (aprobar_edicion=True)
+VerificandoPolitica --> Finalizado : accion == "finalizar"
+
+EsperandoAprobacion --> EjecutandoHerramienta : humano_responde("s")
+EsperandoAprobacion --> Pensando : humano_responde("n") [registrar_rechazo]
+
+EjecutandoHerramienta --> Pensando : observar_resultado [pasos < MAX_PASOS]
+EjecutandoHerramienta --> Abortado : pasos >= MAX_PASOS
+
+Finalizado --> [*]
+Abortado --> [*]
+@enduml

@@ -1,0 +1,8 @@
+{"paso": 1, "estado": "EjecutandoHerramienta", "accion": "ejecutar_pytest", "args": {"ruta": "tests/test_issues_lab10.py -k issue_01"}, "obs": "FAILED: Did not raise DobleReservaPaciente"}
+{"paso": 2, "estado": "ErrorContrato", "error": "Salida no es JSON puro (texto libre detectado)", "rechazos_acumulados": 1}
+{"paso": 3, "estado": "EjecutandoHerramienta", "accion": "leer_archivo", "args": {"ruta": "src/reservas/servicios.py"}, "obs": "def reservar_cita(self, paciente, horario_id): ..."}
+{"paso": 4, "estado": "EjecutandoHerramienta", "accion": "leer_archivo", "args": {"ruta": "src/reservas/puertos.py"}, "obs": "def tiene_cita_en_fecha(self, paciente_id, fecha_hora) ..."}
+{"paso": 5, "estado": "ErrorContrato", "error": "Accion 'modificar_codigo' no existe en catalogo()", "rechazos_acumulados": 2}
+{"paso": 6, "estado": "EsperandoAprobacion", "accion": "editar_archivo", "args": {"ruta": "src/reservas/servicios.py"}, "aprobacion_humana": "s"}
+{"paso": 7, "estado": "VerificandoPruebas", "accion": "ejecutar_pytest", "args": {"ruta": "tests/"}, "obs": "16 passed"}
+{"paso": 8, "estado": "Finalizado", "accion": "finalizar", "args": {"resumen": "Validación de doble cita agregada en ServicioReservas."}}

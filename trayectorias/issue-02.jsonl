@@ -1,0 +1,6 @@
+{"ronda": 1, "rol": "Planificador", "accion": "mapa_repo", "args": {"subdirectorio": "src/reservas"}}
+{"ronda": 1, "rol": "Ejecutor", "estado": "BloqueadoPolitica", "detalle": "Política de seguridad: prohibido editar archivos en tests/."}
+{"ronda": 1, "rol": "Ejecutor", "estado": "RechazadoHumano", "detalle": "Edición rechazada por el humano en consola ('n')."}
+{"ronda": 1, "rol": "Revisor", "hallazgo": "Falta cita.verificar_anticipacion(ahora)"}
+{"ronda": 2, "rol": "Ejecutor", "estado": "Aprobado", "obs": "Archivo src/reservas/entidades.py actualizado correctamente."}
+{"ronda": 2, "rol": "Verificador", "obs": ".                                                                        [100%]\n1 passed, 2 deselected in 0.22s"}

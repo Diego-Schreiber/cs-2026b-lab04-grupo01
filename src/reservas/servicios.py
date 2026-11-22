@@ -1,7 +1,8 @@
 # src/reservas/servicios.py
 from uuid import UUID
-from .entidades import Cita, Paciente
+from .entidades import Cita, DobleReservaPaciente, Paciente
 from .puertos import PuertoNotificacion, RepositorioAgenda
+
 
 class ServicioNotificaciones:
     def __init__(self, puerto: PuertoNotificacion) -> None:
@@ -16,6 +17,7 @@ class ServicioNotificaciones:
     def enviar_por_correo(self, cita: Cita) -> None:
         raise NotImplementedError
 
+
 class ServicioReservas:
     def __init__(
         self, repositorio: RepositorioAgenda, notificaciones: ServicioNotificaciones
@@ -27,6 +29,15 @@ class ServicioReservas:
         horario = self._repositorio.bloquear_horario(horario_id)
         if not horario.esta_disponible():
             raise ValueError("Cupo no disponible")
+        paciente_id = getattr(paciente, "_id", getattr(paciente, "id", None))
+        fecha_hora = getattr(horario, "_fecha_hora", getattr(horario, "fecha_hora", None))
+        if (
+            paciente_id is not None
+            and fecha_hora is not None
+            and hasattr(self._repositorio, "tiene_cita_en_fecha")
+            and self._repositorio.tiene_cita_en_fecha(paciente_id, fecha_hora)
+        ):
+            raise DobleReservaPaciente("El paciente ya tiene una cita activa en ese horario")
         horario.ocupar()
         cita = Cita.crear(paciente, horario)
         self._repositorio.guardar(cita)

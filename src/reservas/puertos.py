@@ -1,8 +1,9 @@
 # src/reservas/puertos.py
 from abc import ABC, abstractmethod
-from datetime import date
+from datetime import date, datetime
 from uuid import UUID
 from .entidades import Cita, Horario
+
 
 class RepositorioAgenda(ABC):
     @abstractmethod
@@ -13,6 +14,10 @@ class RepositorioAgenda(ABC):
 
     @abstractmethod
     def guardar(self, cita: Cita) -> None: ...
+
+    def tiene_cita_en_fecha(self, paciente_id: UUID, fecha_hora: datetime) -> bool:
+        return False
+
 
 class PuertoNotificacion(ABC):
     @abstractmethod
