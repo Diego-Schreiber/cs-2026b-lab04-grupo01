@@ -1,7 +1,7 @@
 # Laboratorio 04: Caso CitaSalud Arequipa
 **Curso:** Construcción de Software  
 **Semestre:** 2026-B  
-**Grupo:** 1
+**Grupo:** 1  
 
 ---
 
@@ -21,39 +21,43 @@ Sistema de gestión de citas médicas en línea para la red de clínicas **CitaS
 
 ## 🗂️ Estructura del Repositorio
 ```text
-cs-2026b-lab04-grupoXX/
+cs-2026b-lab04-grupo01/
 ├── README.md                      # Portada del proyecto y guía general
+├── src/reservas/                  # Dominio, servicios, puertos y guardrails de IA
+├── agentes/                       # Framework agéntico ReAct, contrato JSON y orquestador Actor-Crítico
+├── diseno/estados.puml            # Máquina de estados finita del agente
+├── issues/                        # Especificación de los 3 issues sembrados (ISSUE-01..03)
+├── trayectorias/                  # Trazas JSONL de ejecución por issue
+├── pruebas_agente/                # Pruebas de contrato, AST y políticas de seguridad
+├── tests/                         # Pruebas de fitness, generadores IA e issues del Lab 10
 ├── docs/
-│   └── architecture/
-│       ├── drivers.md             # E1: Requisitos, atributos de calidad, restricciones y escenarios
-│       ├── decisions/             # E2: Matriz de decisión y ADRs (Architectural Decision Records)
-│       └── evaluacion-atama.md    # E3: Evaluación ATAMA de escenarios de calidad
-├── diagramas/
-│   └── img/                       # Diagramas C4 (Contexto, Contenedores, Componentes) y despliegue
-└── scripts/                       # Scripts auxiliares, pruebas de carga o utilitarios
-
+│   ├── architecture/              # Drivers, decisiones y evaluación ATAMA
+│   ├── adr/                       # Registros de Decisión Arquitectónica (incluye ADR-010)
+│   └── ia/                        # Bitácora de interacciones con asistentes y agentes
+└── scripts/                       # Scripts auxiliares y utilitarios
+```
 
 ---
 
 ## 🤖 Sistemas agénticos (Lab 10)
 
 ### 1. Máquina de Estados del Agente (`diseno/estados.puml`)
-Ciclo ReAct (*Reason-Act-Observe*) gobernado por validación estricta de contrato JSON (`ValidandoContrato` $\rightarrow$ `ErrorContrato` con máx. 3 reintentos) y compuerta humana síncrona en consola (`EsperandoAprobacion`):
+Ciclo ReAct (*Reason-Act-Observe*) gobernado por validación estricta de contrato JSON (`ValidandoContrato` → `ErrorContrato` con máx. 3 reintentos) y compuerta humana síncrona en consola (`EsperandoAprobacion`):
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Inicio : recibir_issue(issue_id, rama)
-    Inicio --> Pensando : inicializar_contexto()
-    Pensando --> ValidandoContrato : respuesta_modelo_recibida
-    ValidandoContrato --> ErrorContrato : json_invalido / accion_desconocida
+    [*] --> Inicio : recibir_issue
+    Inicio --> Pensando : inicializar_contexto
+    Pensando --> ValidandoContrato : respuesta_recibida
+    ValidandoContrato --> ErrorContrato : json_invalido o accion_desconocida
     ErrorContrato --> Pensando : reintentos < 3
     ErrorContrato --> Abortado : reintentos >= 3
     ValidandoContrato --> VerificandoPolitica : contrato_valido
     VerificandoPolitica --> EjecutandoHerramienta : solo_lectura
-    VerificandoPolitica --> EsperandoAprobacion : editar_archivo (HITL)
-    VerificandoPolitica --> Finalizado : accion == "finalizar"
-    EsperandoAprobacion --> EjecutandoHerramienta : humano("s")
-    EsperandoAprobacion --> Pensando : humano("n")
+    VerificandoPolitica --> EsperandoAprobacion : editar_archivo HITL
+    VerificandoPolitica --> Finalizado : accion finalizar
+    EsperandoAprobacion --> EjecutandoHerramienta : humano aprueba s
+    EsperandoAprobacion --> Pensando : humano rechaza n
     EjecutandoHerramienta --> Pensando : observar_resultado
     Finalizado --> [*]
     Abortado --> [*]
