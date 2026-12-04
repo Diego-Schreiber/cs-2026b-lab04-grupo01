@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor U as Humano
+    participant A as Agente (host MCP)
+    participant S as Servidor MCP citasalud
+    A->>S: server/discover
+    S-->>A: versiones 2026-07-28 + capacidades
+    A->>S: tools/list
+    S-->>A: 3 herramientas con esquema
+    A->>S: resources/read citasalud://reglas-reserva
+    S-->>A: resultado (resultType=complete)
+    A->>S: tools/call cupos_disponibles
+    S--xA: error (isError=true)
+    A->>S: tools/call cupos_disponibles
+    S-->>A: resultado (resultType=complete)
+    A->>S: tools/call citas_del_dia
+    S-->>A: resultado (resultType=complete)
+    A->>U: ¿apruebas reservar_cita_borrador?
+    U-->>A: sí
+    A->>S: tools/call reservar_cita_borrador
+    S-->>A: resultado (resultType=complete)

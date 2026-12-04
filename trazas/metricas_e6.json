@@ -1,0 +1,48 @@
+{
+  "trafico": {
+    "mensajes": 14,
+    "errores": 1,
+    "bytes": 13242,
+    "latencia_ms": {
+      "server/discover": [
+        4918.1
+      ],
+      "tools/list": [
+        14.8
+      ],
+      "resources/read": [
+        25.3
+      ],
+      "tools/call": [
+        18.4,
+        18.0,
+        17.7,
+        23.8
+      ]
+    },
+    "latencia_media_ms": {
+      "server/discover": 4918.1,
+      "tools/list": 14.8,
+      "resources/read": 25.3,
+      "tools/call": 19.48
+    }
+  },
+  "catalogo_tokens": {
+    "total_caracteres": 1237,
+    "total_tokens_aprox": 309,
+    "por_herramienta": {
+      "cupos_disponibles": {
+        "caracteres": 384,
+        "tokens_aprox": 96
+      },
+      "citas_del_dia": {
+        "caracteres": 373,
+        "tokens_aprox": 93
+      },
+      "reservar_cita_borrador": {
+        "caracteres": 480,
+        "tokens_aprox": 120
+      }
+    }
+  }
+}
