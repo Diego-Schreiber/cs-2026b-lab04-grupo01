@@ -1,0 +1,27 @@
+[
+  {
+    "paso": 1,
+    "accion": "leer_recurso(citasalud://reglas-reserva)",
+    "obs": "# Drivers Arquitectónicos - CitaSalud Arequipa"
+  },
+  {
+    "paso": 2,
+    "accion": "cupos_disponibles(fecha='28/11/2026')",
+    "obs": "ERROR: Error executing tool cupos_disponibles: Fecha inválida '28/11/2026': use el formato AAAA-MM-DD (ejemplo: 2026-11-28)."
+  },
+  {
+    "paso": 3,
+    "accion": "cupos_disponibles(fecha='2026-11-28', especialidad='Cardiologia')",
+    "obs": "Cupo encontrado: ab461825-e299-4927-bb00-73e88f34a2e6"
+  },
+  {
+    "paso": 4,
+    "accion": "citas_del_dia(fecha='2026-11-28')",
+    "obs": "{\"result\": [{\"cita_id\": \"e1e8ba3a-c2b0-4c01-b77b-63d9973957c1\", \"estado\": \"CONFIRMADA\", \"fecha_hora\": \"2026-11-28T08:30:00\", \"paciente_dni\": \"99910001\", \"paciente_nombres\": \"Lucía Condori\"}]}"
+  },
+  {
+    "paso": 5,
+    "accion": "reservar_cita_borrador",
+    "obs": "{\"result\": \"Creado borradores_citas/BORRADOR-01.json (cita 30b40bea-9af3-49f6-8588-3bac33ef2de6, estado RESERVADA)\"}"
+  }
+]
