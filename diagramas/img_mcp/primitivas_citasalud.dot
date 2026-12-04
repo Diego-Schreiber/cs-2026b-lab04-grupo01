@@ -1,0 +1,7 @@
+digraph PrimitivasMCP {
+    rankdir=TB;
+    node [shape=box, style="rounded,filled", fontname="Arial"];
+    T [label="HERRAMIENTAS (las elige el MODELO)\ncupos_disponibles | citas_del_dia | ★ reservar_cita_borrador", fillcolor="#FDEBD0"];
+    R [label="RECURSOS (los elige la APLICACIÓN / HOST)\ncitasalud://reglas-reserva | citasalud://adr/{numero}", fillcolor="#D6EAF8"];
+    P [label="PROMPTS (los elige el USUARIO)\nresumen_del_dia(fecha)", fillcolor="#D5F5E3"];
+}

@@ -1,0 +1,18 @@
+digraph A {
+  graph [rankdir=LR, fontname="Arial", nodesep=0.3, ranksep=0.7, pad=0.2];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11.5, margin="0.14,0.08"];
+  edge [fontname="Arial", fontsize=10, color="#444444"];
+  subgraph cluster_host { label="Host MCP (IDE, CLI o agente propio)"; fontname="Arial"; fontsize=12.5; style=rounded; color="#1A3A5C"; penwidth=1.5;
+    LLM [label="LLM\n(decide qué herramienta usar)", shape=ellipse, fillcolor="#C8310E", fontcolor="white"];
+    C1 [label="Cliente MCP 1", fillcolor="#EEF2F8"]; C2 [label="Cliente MCP 2", fillcolor="#EEF2F8"]; C3 [label="Cliente MCP 3", fillcolor="#EEF2F8"];
+    LLM -> {C1 C2 C3} [style=dashed, arrowhead=none, color="#999999"];
+  }
+  S1 [label="Servidor local\nagroconecta\n(stdio)", fillcolor="#EAF4EC", color="#1E7B34"];
+  S2 [label="Servidor remoto\nGitHub\n(Streamable HTTP + OAuth)", fillcolor="#EAF4EC", color="#1E7B34"];
+  S3 [label="Servidor remoto\nde otro grupo\n(Streamable HTTP)", fillcolor="#EAF4EC", color="#1E7B34"];
+  R1 [label="Código, pedidos,\nADR, pruebas", shape=cylinder, fillcolor="#F2F2F2"];
+  R2 [label="Issues y PR", shape=cylinder, fillcolor="#F2F2F2"];
+  R3 [label="API del caso", shape=cylinder, fillcolor="#F2F2F2"];
+  C1 -> S1 [label=" 1:1"]; C2 -> S2 [label=" 1:1"]; C3 -> S3 [label=" 1:1"];
+  S1 -> R1; S2 -> R2; S3 -> R3;
+}

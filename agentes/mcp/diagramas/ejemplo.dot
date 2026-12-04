@@ -1,0 +1,17 @@
+digraph E {
+  graph [rankdir=LR, fontname="Arial", nodesep=0.3, ranksep=0.45, pad=0.2];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, margin="0.12,0.07"];
+  edge [fontname="Arial", fontsize=9.5, color="#444444"];
+  subgraph cluster_ag { label="Agente del Lab 10 (sin cambios en su núcleo)"; fontname="Arial"; fontsize=11.5; style=rounded; color="#1A3A5C";
+    N [label="Núcleo ReAct\n+ contrato", fillcolor="#EEF2F8"]; Po [label="Política\n(aprobación de\nescritura)", fillcolor="#1A3A5C", fontcolor="white"];
+    AD [label="HerramientasMCP\n«Adapter»", fillcolor="#FFF4E5", color="#C8310E"];
+    N -> Po; N -> AD;
+  }
+  H [label="Hosts reales:\nVS Code/Copilot,\nClaude Code,\nGemini CLI,\nMCP Inspector", shape=note, fillcolor="#F2F2F2"];
+  ES [label="espia.py\n(registra JSON-RPC)", fillcolor="#F2F2F2", style="rounded,filled,dashed"];
+  S [label="agroconecta_mcp.py\n4 herramientas\n3 recursos\n2 prompts", fillcolor="#EAF4EC", color="#1E7B34"];
+  D [label="Dominio AgroConecta\nventas.py, datos,\nADR, AGENTS.md", shape=folder, fillcolor="#F2F2F2"];
+  AD -> ES [label=" stdio"]; ES -> S; H -> S [label=" stdio", style=dashed]; S -> D;
+  ES -> T [style=dotted, arrowhead=none];
+  T [label="trazas/mcp_trafico.jsonl\n→ diagrama Mermaid", shape=note, fillcolor="#FFFFFF"];
+}

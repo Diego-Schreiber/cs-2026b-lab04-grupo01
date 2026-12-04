@@ -94,3 +94,51 @@ stateDiagram-v2
 - **Decisión arquitectónica:** [`docs/adr/ADR-010-arquitectura-agentica.md`](docs/adr/ADR-010-arquitectura-agentica.md)
 - **Matriz de delegación HITL:** [`agentes/diseno/delegacion.md`](agentes/diseno/delegacion.md)
 - **Etiqueta de entrega:** `v1.0-agentes`
+
+
+---
+
+## 🔌 Servidor MCP (Lab 11)
+
+### 1. Catálogo del Servidor (`agentes/mcp/servidor_mcp/citasalud_mcp.py`)
+| Primitiva | Identificador | Modo | Descripción |
+| :--- | :--- | :---: | :--- |
+| **Herramienta** | `cupos_disponibles(fecha, especialidad="")` | Solo lectura | Consulta horarios disponibles (`TypedDict`), normalizando tildes con `EspecialidadDelCatalogo`. |
+| **Herramienta** | `citas_del_dia(fecha, estado="")` | Solo lectura | Lista citas por fecha y estado (`EstadoCita`), acotada a 20 registros. |
+| **Herramienta** | `reservar_cita_borrador(horario_id, dni_ficticio, nombres)` | **Escritura (solo crea)** | Reserva mediante `ServicioReservas` y crea `borradores_citas/BORRADOR-NN.json` con aprobación humana HITL. |
+| **Recurso** | `citasalud://reglas-reserva` | Solo lectura | Expone `docs/architecture/drivers.md` con reglas de negocio y calidad. |
+| **Recurso plantilla** | `citasalud://adr/{numero}` | Solo lectura | Lee ADRs (`01`, `010`, `011`) bloqueando *path traversal* con `ResourceError`. |
+| **Prompt** | `resumen_del_dia(fecha)` | Plantilla | Genera el resumen operativo diario tratando los datos clínicos como datos y no como instrucciones. |
+
+### 2. Conexión a un Host Real (`.vscode/mcp.json`)
+```json
+{"servers": {"citasalud": {"type": "stdio", "command": "${workspaceFolder}/virtualenv/bin/python", "args": ["${workspaceFolder}/agentes/mcp/servidor_mcp/citasalud_mcp.py"]}}}
+```
+
+### 3. Diagrama de Secuencia Real (`trazas/mcp_trafico.mmd`)
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Humano
+    participant A as Agente (host MCP)
+    participant S as Servidor MCP citasalud
+    A->>S: server/discover
+    S-->>A: versiones 2026-07-28 + capacidades
+    A->>S: tools/list
+    S-->>A: 3 herramientas con esquema
+    A->>S: resources/read citasalud://reglas-reserva
+    S-->>A: resultado (resultType=complete)
+    A->>S: tools/call cupos_disponibles
+    S--xA: error (isError=true)
+    A->>S: tools/call cupos_disponibles
+    S-->>A: resultado (resultType=complete)
+    A->>S: tools/call citas_del_dia
+    S-->>A: resultado (resultType=complete)
+    A->>U: ¿apruebas reservar_cita_borrador?
+    U-->>A: sí
+    A->>S: tools/call reservar_cita_borrador
+    S-->>A: resultado (resultType=complete)
+```
+
+- **Decisión arquitectónica:** [`docs/architecture/decisions/adr-11-servidor-mcp.md`](docs/architecture/decisions/adr-11-servidor-mcp.md)
+- **Etiqueta de entrega:** `v1.1-mcp`

@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "agroconecta": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["${workspaceFolder}/agentes/mcp/servidor_mcp/agroconecta_mcp.py"]
+    }
+  }
+}

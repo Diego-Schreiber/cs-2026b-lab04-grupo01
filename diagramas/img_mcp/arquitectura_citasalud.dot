@@ -1,0 +1,15 @@
+digraph ArquitecturaMCP {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fontname="Arial"];
+    subgraph cluster_host {
+        label="Host MCP (VS Code Copilot / Agente Lab 10)";
+        style=rounded; color="#2C3E50";
+        LLM [label="LLM / ModeloInteractivo\n(elige herramientas)", shape=ellipse, fillcolor="#C0392B", fontcolor="white"];
+        CLI1 [label="Cliente MCP 1 (1:1)", fillcolor="#EEF4FA"];
+        LLM -> CLI1 [style=dashed];
+    }
+    SRV [label="Servidor Local citasalud_mcp.py\n(transporte stdio, spec 2026-07-28)", fillcolor="#EAF6EE", color="#3B7A57"];
+    DOM [label="Dominio CitaSalud\nServicioReservas + ADRs + Borradores", shape=cylinder, fillcolor="#F9F9F9"];
+    CLI1 -> SRV [label="JSON-RPC 2.0"];
+    SRV -> DOM;
+}

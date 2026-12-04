@@ -1,0 +1,11 @@
+digraph G {
+  graph [rankdir=LR, fontname="Arial", nodesep=0.18, ranksep=0.9, pad=0.15, compound=true];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, width=1.7, height=0.42];
+  edge [color="#B0B0B0", arrowsize=0.5];
+  subgraph cluster_b { label="Con MCP: N + M (cada fuente se expone una vez)"; fontname="Arial"; fontsize=12; color="#1E7B34"; style=rounded;
+    b1 [label="Claude Code", fillcolor="#EEF2F8"]; b2 [label="Copilot (VS Code)", fillcolor="#EEF2F8"]; b3 [label="Agente del Lab 10", fillcolor="#EEF2F8"];
+    P [label="MCP\n(JSON-RPC 2.0)", shape=ellipse, fillcolor="#C8310E", fontcolor="white", width=1.3];
+    t1 [label="Servidor: pedidos", fillcolor="#EAF4EC"]; t2 [label="Servidor: docs", fillcolor="#EAF4EC"]; t3 [label="Servidor: GitHub", fillcolor="#EAF4EC"]; t4 [label="Servidor: pruebas", fillcolor="#EAF4EC"];
+    {b1 b2 b3} -> P [color="#1A3A5C"]; P -> {t1 t2 t3 t4} [color="#1A3A5C"];
+  }
+}

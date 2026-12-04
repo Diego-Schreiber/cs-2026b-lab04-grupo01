@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant H as Host
+    participant S as Servidor
+    Note over H,S: 2026-07-28 (sin sesión)
+    H->>S: server/discover (opcional)
+    S-->>H: versiones + capacidades
+    H->>S: tools/list + _meta (versión, cliente)
+    S-->>H: catálogo + ttlMs (caché)
+    H->>S: tools/call + _meta (versión, cliente)
+    S-->>H: resultado (resultType)

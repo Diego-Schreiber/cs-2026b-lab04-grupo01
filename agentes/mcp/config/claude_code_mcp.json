@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agroconecta": {
+      "command": "python",
+      "args": ["agentes/mcp/servidor_mcp/agroconecta_mcp.py"]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+digraph NxM_vs_NplusM {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#EEF4FA", fontname="Arial"];
+    subgraph cluster_sin {
+        label="Sin MCP: N x M (3 x 3 = 9 adaptadores a medida)";
+        style=rounded; color="#B85C5C";
+        H1 [label="VS Code / Copilot"];
+        H2 [label="Agente Lab 10"];
+        H3 [label="Claude Code / Gemini"];
+        F1 [label="Agenda y Cupos", fillcolor="#EAF6EE"];
+        F2 [label="Drivers y ADRs", fillcolor="#EAF6EE"];
+        F3 [label="Borradores de Cita", fillcolor="#EAF6EE"];
+        H1 -> F1; H1 -> F2; H1 -> F3;
+        H2 -> F1; H2 -> F2; H2 -> F3;
+        H3 -> F1; H3 -> F2; H3 -> F3;
+    }
+    subgraph cluster_con {
+        label="Con MCP: N + M (3 + 3 = 6 piezas estándar)";
+        style=rounded; color="#3B7A57";
+        C1 [label="VS Code / Copilot"];
+        C2 [label="Agente Lab 10"];
+        C3 [label="Claude Code / Gemini"];
+        BUS [label="Servidor MCP citasalud\n(JSON-RPC 2.0 / stdio)", shape=ellipse, fillcolor="#C0392B", fontcolor="white"];
+        S1 [label="src/reservas (Cupos/Citas)", fillcolor="#EAF6EE"];
+        S2 [label="docs/architecture (ADR/Drivers)", fillcolor="#EAF6EE"];
+        S3 [label="borradores_citas/", fillcolor="#EAF6EE"];
+        C1 -> BUS; C2 -> BUS; C3 -> BUS;
+        BUS -> S1; BUS -> S2; BUS -> S3;
+    }
+}

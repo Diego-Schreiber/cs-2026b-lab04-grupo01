@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant H as Host
+    participant S as Servidor
+    Note over H,S: Hasta 2025-11-25 (con sesión)
+    H->>S: initialize (versión, capacidades)
+    S-->>H: versión acordada + capacidades
+    H->>S: notifications/initialized
+    H->>S: tools/list
+    S-->>H: catálogo
+    H->>S: tools/call
+    S-->>H: resultado
