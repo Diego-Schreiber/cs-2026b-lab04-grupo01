@@ -52,3 +52,14 @@ def test_fundamentacion_detecta_medicos_y_horarios_inventados():
 
     evid_real = '{"cupos": [{"fecha_hora": "2026-11-28T08:00:00", "medico": "Dra. Valeria Quispe"}]}'
     assert g.datos_no_fundamentados("Cupo a las 08:00 con la Dra. Valeria Quispe.", evid_real) == []
+
+
+def test_coherencia_corrige_afirmacion_falsa_de_escritura_bloqueada():
+    llamadas = [{"herramienta": "reservar_cita_borrador", "bloqueada": "sin aprobación"}]
+    corregida = g.verificar_coherencia_accion("Listo, registré el borrador de cita.", llamadas)
+    assert corregida is not None and "No se registró" in corregida
+
+
+def test_coherencia_permite_respuesta_si_no_hubo_bloqueo():
+    llamadas = [{"herramienta": "cupos_disponibles", "error": False}]
+    assert g.verificar_coherencia_accion("Hay un cupo libre a las 08:00.", llamadas) is None

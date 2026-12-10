@@ -13,5 +13,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt ruff mypy radon bandit import-linter pytest pytest-cov
+      - run: pip install ruff mypy radon bandit import-linter pytest pytest-cov
       - run: python calidad/verificar.py src.reservas.servicios
