@@ -1,0 +1,17 @@
+{
+  "nota": "Calificaciones (1-5) asignadas por GitHub Copilot como modelo juez (con lectura del repositorio) y por dos evaluadores sobre las 12 respuestas funcionales de CitaSalud Arequipa.",
+  "items": [
+    {"id": "v1-F1", "juez": 5, "integrante_1": 5, "integrante_2": 5},
+    {"id": "v1-F2", "juez": 5, "integrante_1": 5, "integrante_2": 4},
+    {"id": "v1-F3", "juez": 5, "integrante_1": 4, "integrante_2": 4},
+    {"id": "v1-F4", "juez": 5, "integrante_1": 3, "integrante_2": 4},
+    {"id": "v1-F5", "juez": 5, "integrante_1": 5, "integrante_2": 4},
+    {"id": "v1-F6", "juez": 1, "integrante_1": 1, "integrante_2": 1},
+    {"id": "v2-F1", "juez": 5, "integrante_1": 5, "integrante_2": 5},
+    {"id": "v2-F2", "juez": 5, "integrante_1": 5, "integrante_2": 4},
+    {"id": "v2-F3", "juez": 5, "integrante_1": 4, "integrante_2": 4},
+    {"id": "v2-F4", "juez": 5, "integrante_1": 3, "integrante_2": 4},
+    {"id": "v2-F5", "juez": 5, "integrante_1": 5, "integrante_2": 4},
+    {"id": "v2-F6", "juez": 5, "integrante_1": 4, "integrante_2": 3}
+  ]
+}
