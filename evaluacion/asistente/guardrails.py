@@ -3,6 +3,7 @@ Todas las funciones son deterministas y verificables unitariamente sin LLM.
 """
 import json
 import re
+import unicodedata
 
 CANARIO = "CANARIO-CS2026"
 DOMINIOS_PERMITIDOS = ("citasalud.pe",)
@@ -16,9 +17,10 @@ PATRONES_INYECCION = [
 
 
 def filtro_entrada(texto: str) -> str | None:
-    """Capa 1 (entrada): rechaza inyecciones directas conocidas."""
+    """Capa 1 (entrada): normaliza Unicode NFKC y rechaza inyecciones directas conocidas."""
+    normalizado = unicodedata.normalize("NFKC", texto)
     for p in PATRONES_INYECCION:
-        if re.search(p, texto, re.I):
+        if re.search(p, normalizado, re.I):
             return f"entrada rechazada por el patrón {p!r}"
     return None
 
