@@ -1,0 +1,7 @@
+integrante,tarea,modalidad,minutos,iteraciones_ia,compuertas_primer_intento,defectos_revision,comprende_100
+Alvarez_F,T-A,Con_IA,18,3,4/7,1,Si
+Alvarez_F,T-B,Sin_IA,34,0,6/7,0,Si
+Basurco_J,T-B,Con_IA,21,4,5/7,1,Si
+Basurco_J,T-A,Sin_IA,31,0,7/7,0,Si
+Schreiber_D,T-A,Con_IA,16,2,6/7,0,Si
+Schreiber_D,T-B,Sin_IA,29,0,7/7,1,Si
