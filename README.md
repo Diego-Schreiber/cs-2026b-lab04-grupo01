@@ -142,3 +142,33 @@ sequenceDiagram
 
 - **Decisión arquitectónica:** [`docs/architecture/decisions/adr-11-servidor-mcp.md`](docs/architecture/decisions/adr-11-servidor-mcp.md)
 - **Etiqueta de entrega:** `v1.1-mcp`
+
+
+---
+
+## 🤖 Desarrollo asistido por IA (Lab 12)
+
+- **Asistentes en modo agente utilizados:** GitHub Copilot (Modo Agente) y Claude Code, gobernados por [`AGENTS.md`](AGENTS.md) y [`CLAUDE.md`](CLAUDE.md).
+- **Flujo SDD + TDD:** Especificación ejecutable ([`docs/lab12/spec.md`](docs/lab12/spec.md)), plan técnico ([`docs/lab12/plan.md`](docs/lab12/plan.md)), tareas atómicas ([`docs/lab12/tasks.md`](docs/lab12/tasks.md)) y pruebas previas en rojo ([`tests/test_reprogramacion.py`](tests/test_reprogramacion.py)).
+- **Decisión arquitectónica:** [`ADR-012: Política de Gobernanza y Uso de IA en el Desarrollo`](docs/architecture/decisions/adr-12-gobernanza-ia.md).
+
+### Comparación de Compuertas (`calidad/verificar.py` — E5)
+
+| Compuerta | Borrador *Vibe Coding* (1 línea) | Versión Final Lab 12 (SDD + TDD) |
+| :--- | :---: | :---: |
+| C1. Estilo y Lint (`ruff`) | FALLA | PASA (0 hallazgos) |
+| C2. Tipado Estático (`mypy`) | FALLA | PASA (0 errores) |
+| C3. Complejidad (`radon CC <= 8`) | PASA (CC=6) | PASA (CC=5) |
+| C4. Dependencias Aprobadas | FALLA | PASA |
+| C5. Pruebas de Aceptación HU-12 | FALLA (2/6) | PASA (6/6) |
+| C6. Cobertura (`>= 85%`) | FALLA | PASA |
+| C7. Seguridad + Arquitectura (`import-linter`) | FALLA | PASA |
+
+![Compuertas Lab 12](diagramas/img_lab12/fig_compuertas_versiones.png)
+
+### Resultado del Experimento Cruzado (E6)
+
+- **Tiempo inicial medio:** 31.3 min (sin IA) vs. 18.3 min (con IA, -41.5 % aparente).
+- **Tiempo neto real (incluyendo iteraciones de compuertas y revisión):** 32.5 min (sin IA) vs. 24.7 min (con IA, **24.0 % de ahorro neto**), consistente con DORA (2025) y METR (2025).
+
+![Experimento DORA/METR Lab 12](diagramas/img_lab12/fig_experimento_dora_metr.png)

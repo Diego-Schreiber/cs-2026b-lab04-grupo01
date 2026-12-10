@@ -111,3 +111,24 @@ def test_escenario_5_mismo_horario_rechazado():
     with pytest.raises(ReprogramacionInvalida):
         servicio.reprogramar_cita(cita.id, h1._id, ahora=ahora)
     assert espia.enviados == []
+
+
+def test_servicio_reservar_cita_y_notificaciones():
+    ahora, repo, espia, servicio, _, _, h2 = _preparar_escenario()
+    p2 = Paciente("99920002", "Carlos Ramos", "958333444", "carlos@citasalud.pe")
+    with pytest.raises(NotImplementedError):
+        servicio.reservar_cita(p2, h2._id)
+    servicio._notificaciones.enviar_recordatorio(next(iter(repo.citas.values())))
+    assert len(espia.enviados) == 1
+
+
+def test_servicio_reservar_cita_cupo_ocupado_y_doble_reserva():
+    _, repo, _, servicio, _, h1, h2 = _preparar_escenario()
+    p2 = Paciente("99920002", "Carlos Ramos", "958333444", "carlos@citasalud.pe")
+    with pytest.raises(ValueError, match="Cupo no disponible"):
+        servicio.reservar_cita(p2, h1._id)
+
+    repo.tiene_cita_en_fecha = lambda pid, fh: True
+    from src.reservas.entidades import DobleReservaPaciente
+    with pytest.raises(DobleReservaPaciente):
+        servicio.reservar_cita(p2, h2._id)
