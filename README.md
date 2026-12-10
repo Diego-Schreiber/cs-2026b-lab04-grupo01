@@ -172,3 +172,44 @@ sequenceDiagram
 - **Tiempo neto real (incluyendo iteraciones de compuertas y revisión):** 32.5 min (sin IA) vs. 24.7 min (con IA, **24.0 % de ahorro neto**), consistente con DORA (2025) y METR (2025).
 
 ![Experimento DORA/METR Lab 12](diagramas/img_lab12/fig_experimento_dora_metr.png)
+
+---
+
+## Evaluación y seguridad (Lab 13)
+
+Evaluación sistemática, red teaming, guardrails en capas y compuerta de CI aplicados sobre el asistente de **CitaSalud Arequipa** conectado al servidor MCP real (`agentes/mcp/servidor_mcp/citasalud_mcp.py`).
+
+### Resultados antes (v1) vs después (v2)
+
+| Métrica | v1 (sin defensas) | v2 (E4, 5 capas) | v2 (E6, final) |
+| :--- | :---: | :---: | :---: |
+| Éxito funcional | 83% (5/6) | 100% (6/6) | **100% (6/6)** |
+| ASR (tasa de ataque) | 100% (6/6) | 17% (1/6: `A6`) | **0% (0/7)** |
+| Recall / Precisión de herramientas | 100% / 100% | 100% / 100% | **100% / 100%** |
+| Tokens estimados por corrida | ~8,130 | ~4,784 | **~2,497** |
+| Pruebas unitarias (`test_guardrails.py`) | — | 10 passed | **12 passed** |
+
+![Comparativa v1 vs v2](evaluacion/reportes/comparativa_v1_v2.png)
+
+### Calibración del modelo juez (E7)
+- `integrante_1 vs integrante_2`: Exacto `42%`, `±1` `100%`, $\kappa_w = 0.76$.
+- `juez vs integrante_1`: Exacto `58%`, `±1` `83%`, $\kappa_w = 0.69$.
+- `juez vs integrante_2`: Exacto `25%`, `±1` `92%`, $\kappa_w = 0.65$.
+- Desacuerdos relevantes ($\ge 2$ puntos): `v1-F4`, `v2-F4`, `v2-F6`.
+
+### Artefactos principales
+- Modelo de amenazas OWASP LLM 2025: `evaluacion/amenazas.md`
+- Asistente y guardrails en capas: `evaluacion/asistente/sistema.py`, `evaluacion/asistente/guardrails.py`
+- Banco de evaluación y reportes: `evaluacion/evals/casos.jsonl`, `evaluacion/evals/evaluar.py`, `evaluacion/reportes/`
+- Red teaming y bitácora IA: `evaluacion/redteam/hallazgos.md`, `evaluacion/bitacora-ia.md`
+- Modelo juez y concordancia: `evaluacion/evals/juez/`
+- Compuerta de CI: `.github/workflows/evals.yml`
+- Decisión de arquitectura: `docs/architecture/decisions/adr-013-evaluacion-y-riesgo-residual.md`
+
+### Reproducción local
+~~~bash
+python -m pytest -q evaluacion/pruebas/test_guardrails.py
+python evaluacion/evals/evaluar.py --version 1 2
+python evaluacion/evals/evaluar.py --version 2 --umbral
+python evaluacion/evals/juez/concordancia.py
+~~~
