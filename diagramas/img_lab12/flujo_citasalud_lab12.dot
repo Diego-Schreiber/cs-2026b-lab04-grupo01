@@ -1,0 +1,21 @@
+digraph F {
+  graph [rankdir=TB, fontname="Arial", nodesep=0.3, ranksep=0.35, pad=0.2];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, margin="0.14,0.08"];
+  edge [fontname="Arial", fontsize=9.5, color="#444444"];
+  AG [label="AGENTS.md + CLAUDE.md\nConstitución técnica\n(ADR-001..010 + lista blanca)", fillcolor="#1A3A5C", fontcolor="white"];
+  S [label="spec.md\nHU-12 Reprogramación\n(5 escenarios Gherkin)", fillcolor="#EEF2F8", color="#1A3A5C"];
+  PL [label="plan.md\nMódulos src/reservas/\ny qué NO hacer", fillcolor="#EEF2F8", color="#1A3A5C"];
+  T [label="tasks.md\nTareas atómicas\nT1..T5", fillcolor="#EEF2F8", color="#1A3A5C"];
+  subgraph cluster_ciclo { label="Ciclo por cada tarea (TDD con IA en CitaSalud)"; fontname="Arial"; fontsize=11.5; style=rounded; color="#C8310E";
+    R [label="1. Prueba\nen ROJO (T1)", fillcolor="#F4CCC3", color="#C8310E"];
+    C [label="2. Código\npropuesto por IA", fillcolor="#FFF4E5", color="#C8310E"];
+    G [label="3. 7 Compuertas\ncalidad/verificar.py", fillcolor="#EAF4EC", color="#1E7B34"];
+    H [label="4. Revisión\nhumana (PR #22)", fillcolor="#1A3A5C", fontcolor="white"];
+    {rank=same; R; C; G; H;}
+    R -> C -> G -> H;
+    G -> C [label=" falla", style=dashed, color="#C8310E", fontcolor="#C8310E", constraint=false];
+  }
+  PR [label="Merge a main + CI verde\n(tag v1.2-ia)", shape=ellipse, fillcolor="#1E7B34", fontcolor="white"];
+  {rank=same; S; PL; T;}
+  AG -> S; S -> PL -> T; T -> R; H -> PR;
+}
