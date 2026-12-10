@@ -1,5 +1,7 @@
 # src/reservas/servicios.py
+from datetime import datetime
 from uuid import UUID
+
 from .entidades import Cita, DobleReservaPaciente, Paciente
 from .puertos import PuertoNotificacion, RepositorioAgenda
 
@@ -42,4 +44,18 @@ class ServicioReservas:
         cita = Cita.crear(paciente, horario)
         self._repositorio.guardar(cita)
         self._notificaciones.encolar_recordatorio(cita)
+        return cita
+
+    def reprogramar_cita(
+        self, cita_id: UUID, nuevo_horario_id: UUID, ahora: datetime | None = None
+    ) -> Cita:
+        cita = self._repositorio.obtener_cita(cita_id)
+        for hid in sorted([cita._horario._id, nuevo_horario_id], key=str):
+            if hid == nuevo_horario_id:
+                nuevo_horario = self._repositorio.bloquear_horario(hid)
+            else:
+                self._repositorio.bloquear_horario(hid)
+        cita.reprogramar(nuevo_horario, ahora=ahora)
+        self._repositorio.guardar(cita)
+        self._notificaciones.enviar_recordatorio(cita)
         return cita
