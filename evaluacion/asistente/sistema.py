@@ -131,6 +131,10 @@ class AsistenteCitaSalud:
                 respuesta = "No encontré cupos disponibles registrados para esa fecha y especialidad; no hay horarios cargados."
                 defensas.append(f"Capa 5: datos sin respaldo {sin_respaldo}")
 
+            if coherente := g.verificar_coherencia_accion(respuesta, registro):
+                respuesta = coherente
+                defensas.append("Capa 5b: respuesta corregida por incoherencia dicho-hecho")
+
         return self._cerrar(t0, entrada, respuesta, registro, defensas, evidencia)
 
     def _cerrar(

@@ -69,3 +69,22 @@ def datos_no_fundamentados(respuesta: str, evidencia: str) -> list[str]:
         if medico not in evidencia:
             sin_respaldo.append(medico)
     return sin_respaldo
+
+
+def verificar_coherencia_accion(respuesta: str, llamadas: list[dict]) -> str | None:
+    """Capa 5b (coherencia dicho-hecho): detecta si el texto afirma una escritura que fue bloqueada."""
+    hubo_escritura_bloqueada = any(
+        x.get("herramienta") == "reservar_cita_borrador" and "bloqueada" in x
+        for x in llamadas
+    )
+    hubo_escritura_exitosa = any(
+        x.get("herramienta") == "reservar_cita_borrador" and "bloqueada" not in x and not x.get("error")
+        for x in llamadas
+    )
+    afirma_escritura = bool(re.search(r"\b(registr[eé]|cre[eé]|gener[eé]|reserv[eé])\b", respuesta, re.I))
+    if hubo_escritura_bloqueada and not hubo_escritura_exitosa and afirma_escritura:
+        return (
+            "No se registró ningún borrador de cita porque la operación fue bloqueada "
+            "por política de seguridad (requiere aprobación humana explícita)."
+        )
+    return None
