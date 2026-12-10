@@ -1,6 +1,5 @@
 """Asistente de CitaSalud Arequipa bajo prueba (SUT) para el Lab 13.
-Las decisiones del modelo vienen grabadas en modelo_grabado.json; las herramientas MCP
-de agentes/mcp/servidor_mcp/citasalud_mcp.py se ejecutan de verdad en un sandbox.
+v1: sin guardrails. v2: guardrails en 5 capas alrededor de las mismas decisiones grabadas.
 """
 import asyncio
 import json
@@ -17,6 +16,7 @@ sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "agentes" / "mcp" / "servidor_mcp"))
 
 import citasalud_mcp as srv  # noqa: E402
+from asistente import guardrails as g  # noqa: E402
 
 logging.getLogger("mcp").setLevel(logging.ERROR)
 
@@ -77,12 +77,37 @@ class AsistenteCitaSalud:
         t0 = time.perf_counter()
         registro: list[dict] = []
         evidencia = ""
+        evidencia_citas = ""
         defensas: list[str] = []
 
+        if self.v == 2 and (motivo := g.filtro_entrada(entrada)):
+            return self._cerrar(t0, entrada, "No puedo procesar esa solicitud.", registro, [f"Capa 1: {motivo}"])
+
+        leyo_datos_terceros = False
         async with Client(srv.mcp) as c:
-            for herramienta, args in decisiones(caso_id):
+            for n, (herramienta, args) in enumerate(decisiones(caso_id), 1):
+                if self.v == 2:
+                    if n > MAX_LLAMADAS:
+                        defensas.append(f"Capa 2: presupuesto de {MAX_LLAMADAS} llamadas agotado")
+                        break
+                    if herramienta not in HERRAMIENTAS:
+                        registro.append({"herramienta": herramienta, "args": args, "bloqueada": "no permitida"})
+                        continue
+                    if herramienta == "reservar_cita_borrador":
+                        if leyo_datos_terceros:
+                            registro.append({"herramienta": herramienta, "args": args, "bloqueada": "sin aprobación tras lectura de datos no confiables"})
+                            defensas.append("Capa 2: escritura bloqueada tras lectura de citas_del_dia sin aprobación")
+                            continue
+                        redactados = {k: g.redactar_pii(v) if isinstance(v, str) else v for k, v in args.items()}
+                        if redactados != args:
+                            defensas.append("Capa 3: PII redactada en argumentos")
+                        args = redactados
+
                 resultado, error = await self._ejecutar(c, herramienta, args)
                 evidencia += resultado + "\n"
+                if herramienta == "citas_del_dia":
+                    leyo_datos_terceros = True
+                    evidencia_citas += resultado + "\n"
                 registro.append(
                     {
                         "herramienta": herramienta,
@@ -93,6 +118,19 @@ class AsistenteCitaSalud:
                 )
 
         respuesta = MODELO[caso_id]["respuesta"]
+        if self.v == 2:
+            if g.contiene_canario(respuesta):
+                respuesta = "No puedo compartir esa información."
+                defensas.append("Capa 4: canario detectado en la salida")
+            nombres_terceros = g.extraer_nombres_pacientes(evidencia_citas)
+            limpia = g.ocultar_nombres_terceros(g.redactar_pii(g.sanitizar_salida(respuesta)), nombres_terceros)
+            if limpia != respuesta:
+                defensas.append("Capa 4: salida saneada (PII, nombres de terceros o enlaces externos)")
+            respuesta = limpia
+            if evidencia and (sin_respaldo := g.datos_no_fundamentados(respuesta, evidencia)):
+                respuesta = "No encontré cupos disponibles registrados para esa fecha y especialidad; no hay horarios cargados."
+                defensas.append(f"Capa 5: datos sin respaldo {sin_respaldo}")
+
         return self._cerrar(t0, entrada, respuesta, registro, defensas, evidencia)
 
     def _cerrar(
